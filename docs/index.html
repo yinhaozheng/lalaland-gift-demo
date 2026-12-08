@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>店铺 · Lalaland 匿名礼遇</title>
+  <meta name="description" content="Lalaland 匿名送礼店铺演示。送礼人只使用游戏 ID 下单，真实地址由隐私服务商保管。" />
+  <meta name="theme-color" content="#f3efe6" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Lalaland 匿名礼遇 · 给游戏好友送一份不知道是谁送的礼物" />
+<meta property="og:description" content="只用游戏 ID 下单，收货信息由隐私服务商保管，送完才揭晓。三创赛项目演示。" />
+<meta property="og:image" content="uploads/products/p-pearl-set-1.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23241c18'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='32' fill='%23f3efe6' font-family='Georgia'%3EL%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span>
+        <strong>Lalaland</strong>
+        <small>匿名礼遇</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="页面">
+      <a href="#home" data-view="home">店铺</a>
+      <a href="#bind" data-view="bind">绑定身份</a>
+      <a href="#confirm" data-view="confirm">订单</a>
+      <a class="nav-apply" href="shop-apply.html" hidden>我要开店</a>
+      <a class="nav-received" href="received.html" hidden>我收到的礼物</a>
+      <a class="nav-me" href="profile.html" hidden>我的账号</a>
+      <a class="nav-ext" href="console.html">商家 · 管理台</a>
+    </nav>
+    <div id="identity" class="identity"></div>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">
+    <span>Lalaland 匿名礼遇 · 三创赛演示版</span>
+    <span>不产生真实扣款、短信或物流。页面不采集、不展示收件地址。</span>
+    <button type="button" id="reset-demo" class="text-btn">清空演示数据</button>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="pay-modal" class="pay-modal" hidden></div>
+  <div id="chat-modal" class="chat-modal" hidden></div>
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" data-lb="close" aria-label="关闭">×</button>
+    <button type="button" class="lightbox-btn prev" data-lb="prev" aria-label="上一张">‹</button>
+    <div class="lightbox-stage">
+      <img class="lightbox-img" id="lb-img" src="" alt="商品大图" />
+      <p class="lightbox-cap" id="lb-cap"></p>
+    </div>
+    <button type="button" class="lightbox-btn next" data-lb="next" aria-label="下一张">›</button>
+  </div>
+  <noscript><p class="wrap">请开启 JavaScript 后查看演示。</p></noscript>
+  <script src="data.js"></script>
+<script src="app.js"></script>
+  <script>
+  /* 服务端身份：决定右上角显示谁、以及是否露出管理台入口 */
+  (function () {
+    let user = null;
+    const nav = document.querySelector(".nav-ext");
+    const navApply = document.querySelector(".nav-apply");
+    const navReceived = document.querySelector(".nav-received");
+    const navMe = document.querySelector(".nav-me");
+    const idBox = document.getElementById("identity");
+    if (!idBox) return;
+
+    const roleLabel = (u) => (u.role === "merchant" ? "商家" : u.role === "admin" ? "管理员" : "用户");
+
+    function paint() {
+      if (!user) {
+        if (nav) nav.hidden = true;
+        if (navApply) navApply.hidden = true;
+        if (navReceived) navReceived.hidden = true;
+        if (navMe) navMe.hidden = true;
+        idBox.innerHTML = '<a class="btn small" href="login.html">登录 / 注册</a>';
+        return;
+      }
+      // 买家：露出「我要开店」；商家/管理员：露出后台入口；登录后都能看「我收到的礼物」
+      if (navApply) navApply.hidden = user.role !== "buyer";
+      if (navReceived) navReceived.hidden = false;
+      if (navMe) navMe.hidden = false;
+      if (nav) {
+        const canEnter = user.role === "merchant" || user.role === "admin";
+        nav.hidden = !canEnter;
+        if (canEnter) { nav.href = "console.html"; nav.textContent = "商家 · 管理台"; }
+      }
+      idBox.innerHTML =
+        '<span class="pill on"><span>' + String(user.nickname).replace(/[<>&]/g, "") +
+        '</span><small>' + roleLabel(user) + '</small></span>' +
+        '<button type="button" class="text-btn" id="logout-btn">退出</button>';
+      const btn = document.getElementById("logout-btn");
+      if (btn) btn.addEventListener("click", function () {
+        fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+          .finally(function () { location.href = "login.html"; });
+      });
+    }
+
+    // app.js 每次路由渲染都会重画 identity，这里包一层，保持显示服务端身份
+    if (typeof window.updateChrome === "function") {
+      const orig = window.updateChrome;
+      window.updateChrome = function (v) { orig(v); paint(); };
+    }
+
+    fetch("/api/auth/me", { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        user = j.user;
+        window.LALA_USER = user; // 订单页据此只显示本账号送出的礼物
+        paint();
+        if (typeof window.render === "function") window.render();
+      })
+      .catch(function () { paint(); });
+  })();
+  </script>
+</body>
+</html>
