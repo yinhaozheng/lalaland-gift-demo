@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>平台管理后台 · Lalaland 匿名礼遇</title>
+<meta name="theme-color" content="#f3efe6" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23241c18'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='32' fill='%23f3efe6' font-family='Georgia'%3EL%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3efe6; --card: #fffaf3; --ink: #241c18; --soft: #6a5f57;
+    --line: rgba(36, 28, 24, 0.1); --coral: #e36a4f; --coral-deep: #c44d36;
+    --teal: #1f6f66; --gold: #f4e1bf; --shadow: 0 18px 50px rgba(70, 42, 24, 0.08);
+    --sans: "Outfit", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: "Fraunces", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--sans);
+    font-size: 15px; line-height: 1.6;
+    background:
+      radial-gradient(900px 480px at 90% -10%, rgba(31, 111, 102, 0.16), transparent 60%),
+      radial-gradient(700px 400px at 0% 0%, rgba(244, 225, 191, 0.5), transparent 55%),
+      var(--paper);
+  }
+  a { color: inherit; }
+  .bar {
+    position: sticky; top: 0; z-index: 8; display: flex; align-items: center; gap: 14px;
+    padding: 12px 22px; background: rgba(243, 239, 230, 0.9);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .mark {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--teal); color: var(--paper);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 19px; flex: none;
+  }
+  .who { display: grid; line-height: 1.25; }
+  .who strong { font-size: 15px; }
+  .who small { color: var(--soft); font-size: 11.5px; }
+  .bar .spacer { margin-left: auto; }
+  .bar a.link, .bar button.link {
+    font-size: 13px; color: var(--teal); font-weight: 650; text-decoration: none;
+    background: none; border: 0; cursor: pointer; font-family: inherit; padding: 6px 4px;
+  }
+  .tabs { display: flex; gap: 6px; padding: 12px 22px 0; flex-wrap: wrap; }
+  .tabs button {
+    border: 1px solid var(--line); background: #fff; color: var(--soft); border-radius: 999px;
+    padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .tabs button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 80px; }
+  h1 { font-family: var(--serif); font-size: 26px; margin: 6px 0 4px; }
+  h2 { font-family: var(--serif); font-size: 19px; margin: 0 0 12px; }
+  .lede { color: var(--soft); font-size: 13px; margin: 0 0 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .stat span { display: block; font-size: 12px; color: var(--soft); }
+  .stat b { font-family: var(--serif); font-size: 25px; color: var(--teal); line-height: 1.3; }
+  .stat.coral b { color: var(--coral-deep); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--soft); font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  .tag {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(36, 28, 24, 0.07); color: var(--soft); white-space: nowrap;
+  }
+  .tag.merchant { background: rgba(31, 111, 102, 0.12); color: var(--teal); }
+  .tag.admin { background: rgba(227, 106, 79, 0.14); color: var(--coral-deep); }
+  .tag.buyer { background: rgba(36, 28, 24, 0.07); color: var(--soft); }
+  .tag.off { background: rgba(196, 77, 54, 0.13); color: var(--coral-deep); }
+  .tag.on { background: rgba(31, 111, 102, 0.12); color: var(--teal); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 15px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit;
+  }
+  .btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn.small { padding: 5px 12px; font-size: 12px; }
+  .btn.danger { color: var(--coral-deep); border-color: rgba(196, 77, 54, 0.28); }
+  .shop-card {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+  }
+  .shop-card:last-child { border-bottom: 0; }
+  .shop-card strong { font-size: 15px; }
+  .shop-card small { color: var(--soft); font-size: 12px; display: block; }
+  .shop-card .nums { font-size: 12.5px; color: var(--soft); }
+  .apply { padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .apply:last-child { border-bottom: 0; }
+  .apply strong { font-size: 15px; }
+  .apply p { margin: 6px 0 0; font-size: 13px; color: var(--soft); }
+  .empty { text-align: center; padding: 34px 10px; color: var(--soft); }
+  .empty strong { display: block; font-family: var(--serif); font-size: 19px; color: var(--ink); margin-bottom: 6px; }
+  .hint { font-size: 12.5px; color: var(--soft); margin: 10px 0 0; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: 999px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 30;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 720px) {
+    table { font-size: 12.5px; }
+    th:nth-child(5), td:nth-child(5) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span class="mark">L</span>
+  <span class="who"><strong>平台管理后台</strong><small>Lalaland · 匿名礼遇</small></span>
+  <span class="spacer"></span>
+  <a class="link" href="index.html">回店铺</a>
+  <a class="link" href="console.html">商家台</a>
+  <button class="link" type="button" id="logout">退出</button>
+</div>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-tab="overview" class="on">概览</button>
+  <button type="button" data-tab="applies">开店申请</button>
+  <button type="button" data-tab="shops">商家</button>
+  <button type="button" data-tab="orders">订单</button>
+  <button type="button" data-tab="products">商品</button>
+  <button type="button" data-tab="users">用户</button>
+</div>
+
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="demo-auth.js"></script>
+<script>
+(function () {
+  var D = window.LalaDemo;
+  var app = document.getElementById("app");
+  var tab = (location.hash || "#overview").slice(1);
+  var me = D.session();
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { el.classList.remove("on"); }, 2600);
+  }
+  function timeText(ms) {
+    if (!ms) return "—";
+    var d = new Date(ms);
+    var p = function (n) { return n < 10 ? "0" + n : String(n); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function roleTag(u) {
+    var r = D.role(u);
+    var label = r === "admin" ? "管理员" : r === "merchant" ? "商家" : "用户";
+    return '<span class="tag ' + r + '">' + label + "</span>";
+  }
+  function rating(v) {
+    var n = Number(v) || 0;
+    return n ? n.toFixed(1) : "—";
+  }
+
+  if (!me || D.role(me) !== "admin") {
+    app.innerHTML = '<div class="card"><div class="empty"><strong>这个页面是平台管理后台</strong>' +
+      (me ? "当前登录的是「" + esc(me.nickname) + "」，只有管理员能进。" : "你还没有登录。") +
+      '<div class="row" style="justify-content:center;margin-top:16px">' +
+      '<a class="btn primary" href="login.html?next=admin.html">用管理员账号登录</a>' +
+      '<a class="btn" href="index.html">先逛店铺</a></div>' +
+      '<p class="hint">演示账号：管理员 <b>ADMIN</b> / 123456</p></div></div>';
+    return;
+  }
+
+  document.getElementById("logout").onclick = function () {
+    D.logout();
+    location.href = "index.html";
+  };
+
+  /* ---------- 视图 ---------- */
+
+  function viewOverview() {
+    var s = D.statsOfPlatform();
+    var pending = D.applies().filter(function (a) { return a.status === "pending"; });
+    return '<h1>平台概览</h1>' +
+      '<p class="lede">全站数据都来自这台浏览器的演示订单。真实系统里这些数字从 orders / users / merchants 表聚合。</p>' +
+      '<div class="stats">' +
+        '<div class="stat"><span>用户数</span><b>' + s.users + "</b></div>" +
+        '<div class="stat"><span>商家数</span><b>' + s.merchants + "</b></div>" +
+        '<div class="stat coral"><span>订单总数</span><b>' + s.orders + "</b></div>" +
+        '<div class="stat coral"><span>成交总额 GMV</span><b>' + D.money(s.gmv) + "</b></div>" +
+        '<div class="stat"><span>在架商品</span><b>' + (s.products - s.offShelf) + "</b></div>" +
+        '<div class="stat"><span>评价总数</span><b>' + s.reviews + "</b></div>" +
+      "</div>" +
+      (pending.length
+        ? '<section class="card"><h2>有 ' + pending.length + " 条开店申请待审</h2>" +
+          '<p class="hint" style="margin:0 0 12px">通过后会自动生成商家账号，对方就能登录商家台接单。</p>' +
+          '<button class="btn primary" type="button" data-goto="applies">去审核</button></section>'
+        : "") +
+      '<section class="card"><h2>平台规则（演示口径）</h2>' +
+        '<p style="margin:0;font-size:13.5px">商家只能看到收礼人的游戏 ID，看不到送礼人身份与真实地址；管理员能看到订单与店铺，但不显示地址字段——' +
+        "地址由「雾隐」隐私服务商单独保管，平台侧只有「已托管」状态。</p></section>";
+  }
+
+  function viewApplies() {
+    var list = D.applies().slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var pending = list.filter(function (a) { return a.status === "pending"; });
+    var done = list.filter(function (a) { return a.status !== "pending"; });
+
+    var pendHtml = pending.length ? pending.map(function (a) {
+      return '<div class="apply"><div class="row"><strong>' + esc(a.shop) + '</strong><span class="tag">' + esc(a.city) + "</span><span class=\"tag\">" + esc(a.cat || "未填类目") + "</span>" +
+        '<span class="hint" style="margin:0">申请人 ' + esc(a.nickname) + " · " + esc(a.game_id) + " · " + timeText(a.at) + "</span></div>" +
+        (a.intro ? "<p>" + esc(a.intro) + "</p>" : "") +
+        '<div class="row" style="margin-top:10px"><button class="btn teal small" type="button" data-approve="' + esc(a.id) + '">通过，开通商家账号</button>' +
+        '<button class="btn danger small" type="button" data-reject="' + esc(a.id) + '">驳回</button></div></div>';
+    }).join("") : '<div class="empty"><strong>没有待审的申请</strong>让你队友用「我要开店」提交一份，这里就会出现。</div>';
+
+    var doneHtml = done.length ? done.map(function (a) {
+      return '<div class="apply"><div class="row"><strong>' + esc(a.shop) + "</strong>" +
+        '<span class="tag ' + (a.status === "approved" ? "on" : "off") + '">' + (a.status === "approved" ? "已通过" : "已驳回") + "</span>" +
+        '<span class="hint" style="margin:0">' + esc(a.game_id) + "</span></div></div>";
+    }).join("") : '<p class="hint" style="margin:0">还没有处理过的申请。</p>';
+
+    return '<h1>开店申请</h1>' +
+      '<p class="lede">用户端「我要开店」提交的申请会进这里。通过 = 生成商家账号，密码统一 123456。</p>' +
+      '<section class="card"><h2>待审核（' + pending.length + "）</h2>" + pendHtml + "</section>" +
+      '<section class="card"><h2>处理记录</h2>' + doneHtml + "</section>";
+  }
+
+  function viewShops() {
+    var ms = D.merchants();
+    var extra = D.users().filter(function (u) {
+      return D.role(u) === "merchant" && !ms.some(function (m) { return String(m.id) === String(u.merchant_id); });
+    });
+    var cards = ms.map(function (m) {
+      var ps = D.productsOfMerchant(m.id);
+      var st = D.statsOfMerchant(m.id);
+      var revs = D.reviewsOfMerchant(m.id);
+      return '<div class="shop-card"><div><strong>' + esc(m.shop) + "</strong><small>" + esc(m.city) + " · " + esc(m.cat) + " · 店铺编号 " + esc(m.id) + "</small></div>" +
+        '<div class="nums">商品 ' + ps.length + "（在架 " + ps.filter(function (p) { return p.status !== "off"; }).length + "）· 订单 " + st.total +
+        " · 成交 " + D.money(st.gmv) + " · 评分 " + rating(D.avgRating(revs) || m.rating) + "</div></div>";
+    }).join("");
+    var extraCards = extra.map(function (u) {
+      var ps = D.productsOfMerchant(u.merchant_id);
+      var st = D.statsOfMerchant(u.merchant_id);
+      return '<div class="shop-card"><div><strong>' + esc(u.shop || u.nickname) + "</strong><small>新入驻 · 店铺编号 " + esc(u.merchant_id) + " · 账号 " + esc(u.account) + "</small></div>" +
+        '<div class="nums">商品 ' + ps.length + " · 订单 " + st.total + " · 成交 " + D.money(st.gmv) + "</div></div>";
+    }).join("");
+
+    return '<h1>商家</h1>' +
+      '<p class="lede">平台入驻店铺。点「商家台」可以切到商家视角看它自己的订单和商品。</p>' +
+      '<section class="card"><h2>已入驻（' + (ms.length + extra.length) + "）</h2>" + cards + extraCards + "</section>" +
+      '<p class="hint">想体验商家视角？右上角「商家台」用 MOON01 / 123456 登录。</p>';
+  }
+
+  function viewOrders() {
+    var list = D.orders().slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var rows = list.map(function (o) {
+      var p = D.productOf(o.productId);
+      var m = p ? D.merchantById(p.mid) : null;
+      var step = D.stepOf(o);
+      return "<tr>" +
+        "<td><strong>" + esc(o.no) + "</strong><br /><small style=\"color:var(--soft)\">" + timeText(o.createdAt) + "</small></td>" +
+        "<td>" + esc(o.name) + "<br /><small style=\"color:var(--soft)\">" + esc(m ? m.shop : "—") + "</small></td>" +
+        "<td>" + D.money(o.price) + "</td>" +
+        "<td>" + esc(o.receiverId) + "</td>" +
+        '<td><span class="tag">匿名</span></td>' +
+        "<td>" + esc(D.labelOfStep(step, o.ship)) + "</td>" +
+        "<td>" + (step < 3 ? '<button class="btn small" type="button" data-skip="' + esc(o.no) + '">强制完成</button>' : '<span class="tag">已完成</span>') + "</td>" +
+      "</tr>";
+    }).join("");
+
+    return '<h1>全站订单</h1>' +
+      '<p class="lede">管理员可以强制推进卡住的订单（演示里的「客服介入」）。地址字段平台侧不展示。</p>' +
+      '<section class="card">' + (list.length
+        ? '<table><thead><tr><th>订单号</th><th>商品 / 店铺</th><th>金额</th><th>收礼游戏 ID</th><th>送礼人</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + "</tbody></table>"
+        : '<div class="empty"><strong>还没有订单</strong>用买家账号下一单试试。</div>') + "</section>";
+  }
+
+  function viewProducts() {
+    var list = D.products().slice().sort(function (a, b) { return String(a.mid).localeCompare(String(b.mid)); });
+    var rows = list.map(function (p) {
+      var m = D.merchantById(p.mid);
+      return "<tr>" +
+        "<td><strong>" + esc(p.name) + "</strong><br /><small style=\"color:var(--soft)\">" + esc(p.cat) + " · " + esc(p.ship === "virtual" ? "虚拟" : "实物") + "</small></td>" +
+        "<td>" + esc(m ? m.shop : p.mid) + "</td>" +
+        '<td class="num">' + D.money(p.price) + "</td>" +
+        "<td>" + (p.stock != null ? esc(p.stock) : "—") + "</td>" +
+        "<td>" + (p.status === "off" ? '<span class="tag off">已下架</span>' : '<span class="tag on">在架</span>') + "</td>" +
+        '<td><button class="btn small" type="button" data-flag="' + esc(p.name) + '" data-status="' + (p.status === "off" ? "on" : "off") + '">' +
+          (p.status === "off" ? "恢复上架" : "强制下架") + "</button></td>" +
+      "</tr>";
+    }).join("");
+
+    return '<h1>商品</h1>' +
+      '<p class="lede">全站商品（含商家新增）。管理员可以强制下架违规商品，前台立刻看不到了。</p>' +
+      '<section class="card"><table><thead><tr><th>商品</th><th>店铺</th><th>价格</th><th>库存</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + "</tbody></table></section>";
+  }
+
+  function viewUsers() {
+    var us = D.users().slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+    var rows = us.map(function (u) {
+      var sent = D.sentBy(u.game_id).length;
+      var got = D.receivedBy(u.game_id).length;
+      return "<tr>" +
+        "<td><strong>" + esc(u.account) + "</strong></td>" +
+        "<td>" + esc(u.nickname) + "</td>" +
+        "<td>" + esc(u.game_id) + "</td>" +
+        "<td>" + roleTag(u) + "</td>" +
+        '<td class="num">' + sent + " / " + got + "</td>" +
+        "<td>" + timeText(u.created) + "</td>" +
+      "</tr>";
+    }).join("");
+
+    return '<h1>用户</h1>' +
+      '<p class="lede">账号、角色、游戏 ID 一览。送 / 收两列按订单归属统计。</p>' +
+      '<section class="card"><table><thead><tr><th>账号</th><th>昵称</th><th>游戏 ID</th><th>角色</th><th>送出 / 收到</th><th>注册</th></tr></thead><tbody>' + rows + "</tbody></table></section>" +
+      '<p class="hint">演示账号：管理员 ADMIN / 123456，商家 MOON01 / 123456，买家 LX8821、ZW6609 / 123456。</p>';
+  }
+
+  function render() {
+    document.querySelectorAll(".tabs button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.tab === tab);
+    });
+    if (tab === "applies") app.innerHTML = viewApplies();
+    else if (tab === "shops") app.innerHTML = viewShops();
+    else if (tab === "orders") app.innerHTML = viewOrders();
+    else if (tab === "products") app.innerHTML = viewProducts();
+    else if (tab === "users") app.innerHTML = viewUsers();
+    else app.innerHTML = viewOverview();
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tab = btn.dataset.tab;
+      location.hash = tab;
+      render();
+    });
+  });
+
+  /* 支持直接改地址栏 #applies 之类的跳转（同页 hash 变化不会重载） */
+  window.addEventListener("hashchange", function () {
+    var next = (location.hash || "#overview").slice(1);
+    if (next === tab) return;
+    tab = next;
+    render();
+  });
+
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-goto],[data-approve],[data-reject],[data-skip],[data-flag]");
+    if (!t) return;
+
+    if (t.dataset.goto) { tab = t.dataset.goto; location.hash = tab; render(); return; }
+
+    if (t.dataset.approve || t.dataset.reject) {
+      var approve = !!t.dataset.approve;
+      var id = t.dataset.approve || t.dataset.reject;
+      if (!approve && !confirm("驳回这份开店申请？")) return;
+      var r = D.decideApply(id, approve);
+      if (!r.ok) { toast(r.error); return; }
+      if (approve) {
+        toast("已开通商家账号：" + r.account + " / 密码 " + r.password + "（店铺：" + r.apply.shop + "）");
+      } else {
+        toast("已驳回「" + r.apply.shop + "」的申请");
+      }
+      render();
+      return;
+    }
+
+    if (t.dataset.skip) {
+      D.setOrderStep(t.dataset.skip, 3);
+      toast("已强制完成 " + t.dataset.skip);
+      render();
+      return;
+    }
+
+    if (t.dataset.flag) {
+      D.setProductStatus(t.dataset.flag, t.dataset.status);
+      toast(t.dataset.status === "off" ? "已强制下架" : "已恢复上架");
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

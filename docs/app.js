@@ -304,7 +304,12 @@ function perspective() {
   const me = loggedUser();
   if (me) {
     const roleLabel = me.role === "merchant" ? "商家" : me.role === "admin" ? "管理员" : "用户";
-    return `<p class="perspective">已登录：${esc(me.nickname)} · ${roleLabel}（${esc(me.game_id)}）。订单页只显示这个账号送出的礼物，别人送你的在「我收到的礼物」里。</p>`;
+    const tail = me.role === "merchant"
+      ? "你也能像买家一样下单；本店订单在导航的「商家管理台」里处理。"
+      : me.role === "admin"
+        ? "全站数据在导航的「管理后台」里看。"
+        : "订单页只显示这个账号送出的礼物，别人送你的在「我收到的礼物」里。";
+    return `<p class="perspective">已登录：${esc(me.nickname)} · ${roleLabel}（${esc(me.game_id)}）。${tail}</p>`;
   }
   const person = state.identities[state.activeRole];
   if (!person) return `<p class="perspective">先绑定游戏身份。右上角会用来切换送礼人和收礼人看到的内容。</p>`;
@@ -384,7 +389,7 @@ function viewHome() {
         <div class="actions">
           <button type="button" class="btn primary" data-action="jump" data-target="gifts">挑选礼物</button>
           <a class="btn ghost" href="#bind">绑定游戏身份</a>
-          <a class="btn ghost" href="console.html#apply">我是商家，去入驻</a>
+          <a class="btn ghost" href="shop-apply.html">我是商家，去入驻</a>
         </div>
       </div>
       <div class="hero-stage">
@@ -611,7 +616,7 @@ function staticNoticeBar() {
   const bar = document.createElement("div");
   bar.id = "static-bar";
   bar.className = "static-bar";
-  bar.innerHTML = `<span>静态演示版 · 账号与订单存在这台浏览器里，换了设备就看不到；商家后台需完整版</span>
+  bar.innerHTML = `<span>静态演示版 · 账号、订单和商家改动都存在这台浏览器里，换设备就看不到</span>
     <button type="button" aria-label="关闭提示">×</button>`;
   const btn = bar.querySelector("button");
   if (btn) btn.onclick = () => bar.remove();
@@ -1787,15 +1792,5 @@ if (payModal) {
 if (!location.hash) location.hash = "home";
 else render();
 
-/* 静态托管时商家后台没有后端，点了只会 404：直接给个提示；
-   登录 / 注册 / 我的账号 / 我收到的礼物 / 申请开店 在静态版里有本机演示版本，不再拦截 */
-document.addEventListener("click", (event) => {
-  if (!window.LALA_STATIC_ACTIVE) return;
-  const a = event.target.closest("a[href]");
-  if (!a) return;
-  const href = a.getAttribute("href") || "";
-  if (/^console\.html/.test(href)) {
-    event.preventDefault();
-    toast("商家后台需要后端服务，静态演示版里请用商品页和订单页体验");
-  }
-});
+/* 静态托管时商家台 / 管理后台都是本机演示版，页面自己会判断角色，这里不再拦截。
+   以前这里会把 console.html 拦下来（那时还没有静态版商家台）。 */

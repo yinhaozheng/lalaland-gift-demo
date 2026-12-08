@@ -130,10 +130,12 @@
   </form>
 
   <div class="demo">
-    <p>不想注册？直接用演示账号进去看看：</p>
+    <p>不想注册？直接用演示账号进去看看（密码都是 123456）：</p>
     <div class="row2">
-      <button type="button" class="btn" data-demo="LX8821">林夏 · LX8821</button>
-      <button type="button" class="btn" data-demo="ZW6609">周晚晚 · ZW6609</button>
+      <button type="button" class="btn" data-demo="LX8821">买家 · 林夏 LX8821</button>
+      <button type="button" class="btn" data-demo="ZW6609">买家 · 周晚晚 ZW6609</button>
+      <button type="button" class="btn" data-demo="MOON01">商家 · 月港礼物研究所</button>
+      <button type="button" class="btn" data-demo="ADMIN">管理员 · 平台后台</button>
     </div>
   </div>
 
@@ -145,7 +147,7 @@
 <script>
 (function () {
   var D = window.LalaDemo;
-  var next = new URLSearchParams(location.search).get("next") || "index.html";
+  var next = new URLSearchParams(location.search).get("next") || "";
 
   function toastMsg(el, text, cls) {
     el.textContent = text || "";
@@ -181,8 +183,8 @@
       document.getElementById("login-password").value
     );
     if (!r.ok) { toastMsg(box, r.error); return; }
-    toastMsg(box, "登录成功，正在回到店铺…", "ok");
-    setTimeout(function () { location.href = next; }, 380);
+    toastMsg(box, "登录成功，正在进入…", "ok");
+    setTimeout(function () { location.href = next || D.homeFor(r.user); }, 380);
   });
 
   document.getElementById("form-register").addEventListener("submit", function (e) {
@@ -199,14 +201,14 @@
     });
     if (!r.ok) { toastMsg(box, r.error); return; }
     toastMsg(box, "注册成功，正在回到店铺…", "ok");
-    setTimeout(function () { location.href = next; }, 380);
+    setTimeout(function () { location.href = next || D.homeFor(r.user); }, 380);
   });
 
   Array.prototype.slice.call(document.querySelectorAll("[data-demo]")).forEach(function (btn) {
     btn.addEventListener("click", function () {
       var r = D.login(btn.dataset.demo, "123456");
       if (!r.ok) { toastMsg(document.getElementById("msg-login"), r.error); return; }
-      location.href = next;
+      location.href = next || D.homeFor(r.user);
     });
   });
 })();

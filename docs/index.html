@@ -89,7 +89,10 @@
       if (nav) {
         const canEnter = user.role === "merchant" || user.role === "admin";
         nav.hidden = !canEnter;
-        if (canEnter) { nav.href = "console.html"; nav.textContent = "商家 · 管理台"; }
+        if (canEnter) {
+          nav.href = user.role === "admin" ? "admin.html" : "console.html";
+          nav.textContent = user.role === "admin" ? "管理后台" : "商家管理台";
+        }
       }
       idBox.innerHTML =
         '<span class="pill on"><span>' + String(user.nickname).replace(/[<>&]/g, "") +
@@ -113,7 +116,6 @@
     if (window.LalaDemo) {
       user = window.LalaDemo.session();
       window.LALA_USER = user;
-      if (nav) nav.hidden = true; // 静态版没有商家后台页
       paint();
       if (typeof window.render === "function") window.render();
       return;
