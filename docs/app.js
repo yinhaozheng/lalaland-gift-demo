@@ -611,7 +611,7 @@ function staticNoticeBar() {
   const bar = document.createElement("div");
   bar.id = "static-bar";
   bar.className = "static-bar";
-  bar.innerHTML = `<span>静态演示版 · 商品与评价是数据快照，登录 / 商家后台请用完整版体验</span>
+  bar.innerHTML = `<span>静态演示版 · 账号与订单存在这台浏览器里，换了设备就看不到；商家后台需完整版</span>
     <button type="button" aria-label="关闭提示">×</button>`;
   const btn = bar.querySelector("button");
   if (btn) btn.onclick = () => bar.remove();
@@ -697,6 +697,7 @@ async function hydrateProductStats() {
     showStaticBar();
   }
   if (!applyCatalog(rows, merchants)) return;
+  applyLocalReviewStats();
   render();
   if (currentView() === "detail" && state.detailId) setTimeout(() => loadReviews(state.detailId), 0);
 }
@@ -721,7 +722,12 @@ function reviewsSectionHtml(product) {
 /* 把一堆评价算成汇总（静态模式没有接口，也要有均分和分项） */
 function summarizeReviews(list) {
   const n = list.length;
-  const avgOf = (key) => (n ? list.reduce((a, r) => a + (Number(r[key]) || 0), 0) / n : 0);
+  /* 分项打分可能有人跳过（传 0），算均分时只统计真正打了分的 */
+  const avgOf = (key) => {
+    const vals = list.map((r) => Number(r[key]) || 0).filter((v) => v > 0);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  };
+  const avg = n ? list.reduce((a, r) => a + (Number(r.rating) || 0), 0) / n : 0;
   const dist = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
   list.forEach((r) => {
     const k = String(Math.max(1, Math.min(5, Number(r.rating) || 5)));
@@ -729,13 +735,39 @@ function summarizeReviews(list) {
   });
   return {
     count: n,
-    avg: Math.round(avgOf("rating") * 10) / 10,
+    avg: Math.round(avg * 10) / 10,
     quality: Math.round(avgOf("quality") * 10) / 10,
     value: Math.round(avgOf("value_score") * 10) / 10,
     packaging: Math.round(avgOf("packaging") * 10) / 10,
     photo: list.filter((r) => r.images && r.images.length).length,
     dist,
   };
+}
+
+/* 静态演示版：本机写的评价（存在 localStorage），和后端返回结构一致 */
+function localReviews(pid) {
+  try {
+    if (window.LalaDemo && typeof window.LalaDemo.reviewsOf === "function") {
+      return window.LalaDemo.reviewsOf(pid) || [];
+    }
+  } catch (err) {}
+  return [];
+}
+
+/* 把本机写的评价叠加到商品卡片的评分/条数上，刚评价完回首页也能看到变化 */
+function applyLocalReviewStats() {
+  if (typeof window === "undefined" || !window.LalaDemo) return;
+  if (typeof window.LalaDemo.reviewsOf !== "function") return;
+  PRODUCTS.forEach((p) => {
+    const local = localReviews(p.id);
+    if (!local.length) return;
+    const baseCount = Number(p.review_count) || 0;
+    const baseAvg = Number(p.rating) || 0;
+    const extra = local.reduce((a, r) => a + (Number(r.rating) || 0), 0);
+    const total = baseCount + local.length;
+    p.review_count = total;
+    p.rating = Math.round(((baseAvg * baseCount + extra) / total) * 10) / 10;
+  });
 }
 
 async function loadReviews(pid) {
@@ -753,7 +785,9 @@ async function loadReviews(pid) {
     sum = j.summary || summarizeReviews(list);
   } catch (err) {
     const s = staticData();
-    const all = (s && s.reviews && s.reviews[pid]) || [];
+    const base = (s && s.reviews && s.reviews[pid]) || [];
+    /* 本机新写的评价排在前面，看上去就像刚提交完立刻上榜 */
+    const all = localReviews(pid).concat(base);
     sum = summarizeReviews(all);
     list = all.slice(0, 3);
   }
@@ -1040,7 +1074,8 @@ function viewOrder() {
   if (!product) {
     return shell(`${guide()}<section class="empty"><p class="eyebrow">Order</p><h1>先挑一份礼物</h1><p class="lede">下单页会记录礼物和收礼人的游戏 ID，不会出现收件地址。</p><a class="btn primary" href="#home">返回店铺</a></section>`);
   }
-  const sender = state.identities.sender;
+  const me = loggedUser();
+  const sender = me ? { nickname: me.nickname, gameId: me.game_id } : state.identities.sender;
   const receiver = state.identities.receiver;
   let form = "";
   if (!sender) {
@@ -1364,18 +1399,22 @@ function issueCode(fill) {
 function submitOrder(event) {
   event.preventDefault();
   if (placing) return;
-  const sender = state.identities.sender;
+  const me = loggedUser();
+  const sender = me ? { nickname: me.nickname, gameId: me.game_id } : state.identities.sender;
   const receiver = state.identities.receiver;
   const product = productById(state.selectedProductId);
-  if (!sender || !receiver || !product) {
-    toast("请先绑定送礼人、收礼人并选择礼物");
+  if (!sender) {
+    toast("先登录，或用「绑定身份」填一下你的游戏 ID");
+    return;
+  }
+  if (!receiver || !product) {
+    toast("还差收礼人的游戏 ID，或者没选礼物");
     return;
   }
   const note = document.getElementById("note");
   const anonymous = document.getElementById("anonymous");
   const payInput = document.querySelector('input[name="payway"]:checked');
   /* 登录后订单归属以账号为准，避免换个人登录还能看到别人送出的单 */
-  const me = loggedUser();
   const order = {
     no: makeNo(),
     productId: product.id,
@@ -1748,14 +1787,15 @@ if (payModal) {
 if (!location.hash) location.hash = "home";
 else render();
 
-/* 静态托管时，账号相关页面没有后端，点了只会 404：直接给个提示 */
+/* 静态托管时商家后台没有后端，点了只会 404：直接给个提示；
+   登录 / 注册 / 我的账号 / 我收到的礼物 / 申请开店 在静态版里有本机演示版本，不再拦截 */
 document.addEventListener("click", (event) => {
   if (!window.LALA_STATIC_ACTIVE) return;
   const a = event.target.closest("a[href]");
   if (!a) return;
   const href = a.getAttribute("href") || "";
-  if (/^(login|console|profile|received|shop-apply)\.html/.test(href)) {
+  if (/^console\.html/.test(href)) {
     event.preventDefault();
-    toast("静态演示版不含账号与商家后台，完整流程请用服务器地址体验");
+    toast("商家后台需要后端服务，静态演示版里请用商品页和订单页体验");
   }
 });

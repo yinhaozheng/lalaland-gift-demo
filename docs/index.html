@@ -58,6 +58,7 @@
   </div>
   <noscript><p class="wrap">请开启 JavaScript 后查看演示。</p></noscript>
   <script src="data.js"></script>
+  <script src="demo-auth.js"></script>
 <script src="app.js"></script>
   <script>
   /* 服务端身份：决定右上角显示谁、以及是否露出管理台入口 */
@@ -96,6 +97,7 @@
         '<button type="button" class="text-btn" id="logout-btn">退出</button>';
       const btn = document.getElementById("logout-btn");
       if (btn) btn.addEventListener("click", function () {
+        if (window.LalaDemo) { window.LalaDemo.logout(); location.href = "index.html"; return; }
         fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
           .finally(function () { location.href = "login.html"; });
       });
@@ -105,6 +107,16 @@
     if (typeof window.updateChrome === "function") {
       const orig = window.updateChrome;
       window.updateChrome = function (v) { orig(v); paint(); };
+    }
+
+    /* 静态演示版（GitHub Pages）：账号走本机 localStorage；有后端时仍走 /api/auth/me */
+    if (window.LalaDemo) {
+      user = window.LalaDemo.session();
+      window.LALA_USER = user;
+      if (nav) nav.hidden = true; // 静态版没有商家后台页
+      paint();
+      if (typeof window.render === "function") window.render();
+      return;
     }
 
     fetch("/api/auth/me", { credentials: "same-origin" })

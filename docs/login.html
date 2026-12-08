@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>登录 · Lalaland 匿名礼遇</title>
+<meta name="theme-color" content="#f3efe6" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23241c18'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='32' fill='%23f3efe6' font-family='Georgia'%3EL%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3efe6; --card: #fffaf3; --ink: #241c18; --soft: #6a5f57;
+    --line: rgba(36, 28, 24, 0.1); --coral: #e36a4f; --coral-deep: #c44d36;
+    --teal: #1f6f66; --gold: #f4e1bf; --shadow: 0 18px 50px rgba(70, 42, 24, 0.08);
+    --sans: "Outfit", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: "Fraunces", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.6;
+    background:
+      radial-gradient(900px 480px at 8% -10%, rgba(227, 106, 79, 0.16), transparent 60%),
+      radial-gradient(760px 420px at 100% 0%, rgba(31, 111, 102, 0.13), transparent 55%),
+      var(--paper);
+    display: grid; place-items: center; padding: 34px 16px 60px;
+  }
+  a { color: inherit; }
+  .sheet {
+    width: min(460px, 100%); background: var(--card); border: 1px solid var(--line);
+    border-radius: 24px; padding: 30px 28px 26px; box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 12px; background: var(--ink); color: var(--paper);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 21px;
+  }
+  .brand strong { font-family: var(--serif); font-size: 19px; display: block; line-height: 1.2; }
+  .brand small { color: var(--soft); font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; }
+  h1 { font-family: var(--serif); font-size: 25px; margin: 0 0 6px; }
+  .lede { color: var(--soft); font-size: 13.5px; margin: 0 0 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; border: 1px solid var(--line); background: #fff; color: var(--soft);
+    border-radius: 999px; padding: 9px 10px; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .tab.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  form { display: grid; gap: 13px; }
+  label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 650; color: var(--soft); }
+  input {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px;
+    background: #fff; font: inherit; font-size: 14.5px; color: var(--ink);
+  }
+  input:focus { outline: 2px solid rgba(227, 106, 79, 0.35); outline-offset: 1px; border-color: var(--coral); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 11px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+    text-decoration: none; font-family: inherit;
+  }
+  .btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .btn.primary:hover { background: var(--coral-deep); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .msg { font-size: 13px; margin: 0; min-height: 18px; color: var(--coral-deep); }
+  .msg.ok { color: var(--teal); }
+  .demo { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .demo p { font-size: 12.5px; color: var(--soft); margin: 0 0 10px; }
+  .demo .row2 { gap: 8px; }
+  .demo .btn { font-size: 12.5px; padding: 8px 12px; font-weight: 650; }
+  .foot { margin-top: 18px; font-size: 12.5px; color: var(--soft); text-align: center; }
+  .foot a { color: var(--teal); font-weight: 650; text-decoration: none; }
+  .note {
+    margin-top: 16px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(31, 111, 102, 0.07); font-size: 12.5px; color: var(--soft);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="brand">
+    <span class="mark">L</span>
+    <span><strong>Lalaland</strong><small>匿名礼遇</small></span>
+  </div>
+  <h1 id="title">登录</h1>
+  <p class="lede" id="lede">用游戏 ID 建个账号，送礼物只需要对方的游戏 ID，不用问地址。</p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab on" data-tab="login" role="tab">登录</button>
+    <button type="button" class="tab" data-tab="register" role="tab">注册</button>
+  </div>
+
+  <form id="form-login">
+    <label>账号 / 游戏 ID
+      <input id="login-account" autocomplete="username" placeholder="例如 LX8821" required />
+    </label>
+    <label>密码
+      <input id="login-password" type="password" autocomplete="current-password" placeholder="至少 6 位" required />
+    </label>
+    <p class="msg" id="msg-login"></p>
+    <button class="btn primary" type="submit">登录</button>
+  </form>
+
+  <form id="form-register" hidden>
+    <div class="row2">
+      <label>账号
+        <input id="reg-account" autocomplete="username" placeholder="字母或数字" required />
+      </label>
+      <label>游戏 ID
+        <input id="reg-gameid" placeholder="4-12 位，例如 AA1234" required />
+      </label>
+    </div>
+    <label>昵称
+      <input id="reg-nickname" placeholder="显示在订单回执上" required />
+    </label>
+    <div class="row2">
+      <label>密码
+        <input id="reg-password" type="password" autocomplete="new-password" placeholder="至少 6 位" required />
+      </label>
+      <label>再输一次
+        <input id="reg-password2" type="password" autocomplete="new-password" placeholder="确认密码" required />
+      </label>
+    </div>
+    <p class="msg" id="msg-register"></p>
+    <button class="btn primary" type="submit">注册并登录</button>
+  </form>
+
+  <div class="demo">
+    <p>不想注册？直接用演示账号进去看看：</p>
+    <div class="row2">
+      <button type="button" class="btn" data-demo="LX8821">林夏 · LX8821</button>
+      <button type="button" class="btn" data-demo="ZW6609">周晚晚 · ZW6609</button>
+    </div>
+  </div>
+
+  <p class="foot"><a href="index.html">先随便逛逛，不登录 →</a></p>
+  <div class="note">演示版账号存在这台浏览器里，换设备或清缓存就没了；正式版会走后端账号系统，注册信息落库。</div>
+</div>
+
+<script src="demo-auth.js"></script>
+<script>
+(function () {
+  var D = window.LalaDemo;
+  var next = new URLSearchParams(location.search).get("next") || "index.html";
+
+  function toastMsg(el, text, cls) {
+    el.textContent = text || "";
+    el.className = "msg" + (cls ? " " + cls : "");
+  }
+
+  /* 已登录直接回店铺 */
+  var me = D.session();
+  if (me) {
+    document.getElementById("title").textContent = "已经登录了";
+    document.getElementById("lede").textContent = "当前身份：" + me.nickname + " · " + me.game_id;
+  }
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tabs.forEach(function (b) { b.classList.toggle("on", b === btn); });
+      var isLogin = btn.dataset.tab === "login";
+      document.getElementById("form-login").hidden = !isLogin;
+      document.getElementById("form-register").hidden = isLogin;
+      document.getElementById("title").textContent = isLogin ? "登录" : "注册";
+      document.getElementById("lede").textContent = isLogin
+        ? "用游戏 ID 建个账号，送礼物只需要对方的游戏 ID，不用问地址。"
+        : "注册只填账号、昵称和游戏 ID —— 不收手机号，也不收地址。";
+    });
+  });
+
+  document.getElementById("form-login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var box = document.getElementById("msg-login");
+    var r = D.login(
+      document.getElementById("login-account").value,
+      document.getElementById("login-password").value
+    );
+    if (!r.ok) { toastMsg(box, r.error); return; }
+    toastMsg(box, "登录成功，正在回到店铺…", "ok");
+    setTimeout(function () { location.href = next; }, 380);
+  });
+
+  document.getElementById("form-register").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var box = document.getElementById("msg-register");
+    var p1 = document.getElementById("reg-password").value;
+    var p2 = document.getElementById("reg-password2").value;
+    if (p1 !== p2) { toastMsg(box, "两次密码不一样"); return; }
+    var r = D.register({
+      account: document.getElementById("reg-account").value,
+      password: p1,
+      nickname: document.getElementById("reg-nickname").value,
+      gameId: document.getElementById("reg-gameid").value
+    });
+    if (!r.ok) { toastMsg(box, r.error); return; }
+    toastMsg(box, "注册成功，正在回到店铺…", "ok");
+    setTimeout(function () { location.href = next; }, 380);
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll("[data-demo]")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var r = D.login(btn.dataset.demo, "123456");
+      if (!r.ok) { toastMsg(document.getElementById("msg-login"), r.error); return; }
+      location.href = next;
+    });
+  });
+})();
+</script>
+</body>
+</html>

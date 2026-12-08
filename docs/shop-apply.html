@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>申请开店 · Lalaland 匿名礼遇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f3efe6; --card: #fffaf3; --ink: #241c18; --soft: #6a5f57;
+    --line: rgba(36, 28, 24, 0.1); --coral: #e36a4f; --coral-deep: #c44d36;
+    --teal: #1f6f66; --gold: #f4e1bf; --shadow: 0 18px 50px rgba(70, 42, 24, 0.08);
+    --sans: "Outfit", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: "Fraunces", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.6;
+    background:
+      radial-gradient(900px 480px at 8% -10%, rgba(227, 106, 79, 0.16), transparent 60%),
+      radial-gradient(760px 420px at 100% 0%, rgba(31, 111, 102, 0.13), transparent 55%),
+      var(--paper);
+  }
+  a { color: inherit; }
+  .bar {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px;
+    padding: 14px 22px; background: rgba(243, 239, 230, 0.86);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  }
+  .bar b { font-family: var(--serif); font-size: 18px; }
+  .bar a.back { font-size: 13.5px; text-decoration: none; color: var(--teal); font-weight: 650; margin-left: auto; }
+  main { width: min(560px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 70px; }
+  h1 { font-family: var(--serif); font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--soft); font-size: 14px; margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); }
+  label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 650; color: var(--soft); margin-bottom: 13px; }
+  input, textarea, select {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px;
+    background: #fff; font: inherit; font-size: 14.5px; color: var(--ink);
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); border-radius: 999px; padding: 11px 22px;
+    font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; font-family: inherit;
+  }
+  .btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .hint { font-size: 12.5px; color: var(--soft); margin: 12px 0 0; }
+  .done { text-align: center; padding: 26px 6px; }
+  .done strong { display: block; font-family: var(--serif); font-size: 22px; margin-bottom: 8px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: 999px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 20;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Lalaland · 匿名礼遇</b>
+  <a class="back" href="index.html">← 回到店铺</a>
+</div>
+<main>
+  <h1>申请开店</h1>
+  <p class="lede">填店铺信息提交入驻申请。审核通过后可以在商家后台上下架礼物、接单发货。</p>
+  <div class="card" id="box"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="demo-auth.js"></script>
+<script>
+(function () {
+  var D = window.LalaDemo;
+  var me = D.session();
+  var box = document.getElementById("box");
+  var KEY = "lala-demo-shop-apply";
+
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  }
+
+  if (!me) {
+    box.innerHTML = '<p class="hint" style="margin:0 0 16px">开店需要先有账号，登录后再提交申请。</p>' +
+      '<a class="btn primary" href="login.html?next=shop-apply.html">去登录 / 注册</a>';
+    return;
+  }
+
+  var applied = saved() && saved().game_id === me.game_id ? saved() : null;
+  if (applied) {
+    box.innerHTML = '<div class="done"><strong>申请已提交</strong>' +
+      '店铺「' + applied.shop + '」正在审核中，通常 1-3 个工作日出结果。<br>' +
+      '<span class="hint">演示版不会真的走审核，数据只存在这台浏览器里。</span>' +
+      '<div style="margin-top:18px"><a class="btn" href="index.html">回到店铺</a></div></div>';
+    return;
+  }
+
+  box.innerHTML = '<form id="f">' +
+    '<label>店铺名称<input id="shop" maxlength="20" placeholder="例如 月港礼物研究所" required /></label>' +
+    '<label>所在城市<input id="city" maxlength="12" placeholder="例如 上海" required /></label>' +
+    '<label>主营类目<select id="cat"><option>礼物 / 手作</option><option>鲜花 / 卡片</option><option>家居 / 灯具</option><option>食品 / 巧克力</option><option>首饰 / 配饰</option></select></label>' +
+    '<label>一句话介绍<textarea id="intro" maxlength="120" placeholder="做匿名寄送的小店，打包时不贴名字…"></textarea></label>' +
+    '<button class="btn primary" type="submit">提交申请</button>' +
+    '<p class="hint">申请用的是当前账号 ' + me.game_id + '。演示版不采集营业执照等真实材料。</p>' +
+  "</form>";
+
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = {
+      game_id: me.game_id,
+      nickname: me.nickname,
+      shop: document.getElementById("shop").value.trim(),
+      city: document.getElementById("city").value.trim(),
+      cat: document.getElementById("cat").value,
+      intro: document.getElementById("intro").value.trim(),
+      at: Date.now()
+    };
+    if (!data.shop || !data.city) { toast("店铺名称和城市要填"); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) {}
+    toast("申请已提交");
+    setTimeout(function () { location.reload(); }, 600);
+  });
+})();
+</script>
+</body>
+</html>

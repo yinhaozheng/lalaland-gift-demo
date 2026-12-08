@@ -124,6 +124,7 @@
 <div class="lb" id="lb"><button type="button" id="lb-close" aria-label="关闭">×</button><img id="lb-img" alt="评价图" /></div>
 
 <script src="data.js"></script>
+<script src="demo-auth.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const PID = params.get("pid") || "";
@@ -153,7 +154,12 @@ function staticData() {
 
 function summarize(list) {
   const n = list.length;
-  const avgOf = (k) => (n ? list.reduce((a, r) => a + (Number(r[k]) || 0), 0) / n : 0);
+  /* 有人跳过某个分项（传 0），算均分时只统计真正打了分的 */
+  const avgOf = (k) => {
+    const vals = list.map((r) => Number(r[k]) || 0).filter((v) => v > 0);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  };
+  const avg = n ? list.reduce((a, r) => a + (Number(r.rating) || 0), 0) / n : 0;
   const dist = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
   list.forEach((r) => {
     const k = String(Math.max(1, Math.min(5, Number(r.rating) || 5)));
@@ -161,7 +167,7 @@ function summarize(list) {
   });
   return {
     count: n,
-    avg: Math.round(avgOf("rating") * 10) / 10,
+    avg: Math.round(avg * 10) / 10,
     quality: Math.round(avgOf("quality") * 10) / 10,
     value: Math.round(avgOf("value_score") * 10) / 10,
     packaging: Math.round(avgOf("packaging") * 10) / 10,
@@ -172,7 +178,11 @@ function summarize(list) {
 
 function staticPage() {
   const s = staticData();
-  const all = (s && s.reviews && s.reviews[PID]) || [];
+  const base = (s && s.reviews && s.reviews[PID]) || [];
+  const local = (window.LalaDemo && typeof window.LalaDemo.reviewsOf === "function")
+    ? (window.LalaDemo.reviewsOf(PID) || [])
+    : [];
+  const all = local.concat(base);
   let list = all.slice();
   if (filter === "good") list = list.filter((r) => Number(r.rating) >= 4);
   if (filter === "photo") list = list.filter((r) => r.images && r.images.length);
